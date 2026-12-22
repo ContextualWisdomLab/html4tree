@@ -47,3 +47,9 @@ The commit history (Sentinel/Bolt/Palette bots; learnings logged in `.jules/*.md
 - **Hot paths avoid intermediate string allocations** — single-pass escaping with lazy `StringBuilder`, direct hex-char mapping in URL encoding. Keep it that way when touching these functions.
 - **Accessibility of generated HTML**: decorative icons wrapped in `<span aria-hidden="true">`, `aria-label`s on links, `<nav aria-label>` landmark, `prefers-reduced-motion` override.
 - Existing function names use `snake_case` (`process_dir`, `write_index_file`); comments are mixed English/Korean. Follow the surrounding style.
+
+## GitHub CLI check polling
+
+- Do not run `gh run watch` or `gh pr checks --watch` concurrently across agents, shells, or repositories. If a long-running watcher is necessary, serialize it: only one active watcher for the shared GitHub account.
+- Prefer spaced one-shot `gh pr checks` or `gh run view` calls. Coordinate polling ownership, avoid tight retry loops, and never report an in-progress check as passed.
+- Concurrent watcher traffic can trigger GitHub HTTP 403/secondary rate limits. Stop duplicate watchers, respect `Retry-After` or rate-limit reset and back off before retrying; distinguish rate limiting from authorization failure. Do not log out, rotate credentials, or re-authenticate merely because a poll returned 403.
